@@ -500,6 +500,7 @@
       "offsetX": -6,
       "offsetY": -108,
       "scale": 1.56,
+      "flipX": true,
       "flipY": true,
       "grid": [4, 5],
       "showWhenArmRaised": true

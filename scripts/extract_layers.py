@@ -590,9 +590,10 @@ def main():
 
     save_part("sleeve_raised", extract_alpha_part(im2.crop((888, 518, 958, 734)), alpha_margin=50.0, cc_ratio=0.4))
     save_part("hand_relaxed", extract_alpha_part(im2.crop((694, 786, 756, 850)), alpha_margin=55.0, cc_ratio=0.4))
-    save_part("hand_peace", extract_alpha_part(im2.crop((834, 768, 888, 850)), alpha_margin=55.0, cc_ratio=0.4))
+    # Flip right-hand source sprites horizontally so all raised gesture hands are anatomically correct LEFT hands (thumb on viewer-left/inner side)
+    save_part("hand_peace", extract_alpha_part(im2.crop((834, 768, 888, 850)), alpha_margin=55.0, cc_ratio=0.4).transpose(Image.FLIP_LEFT_RIGHT))
     save_part("hand_wave", extract_alpha_part(im2.crop((894, 762, 956, 850)), alpha_margin=55.0, cc_ratio=0.4))
-    save_part("hand_fist", extract_alpha_part(im2.crop((962, 784, 1014, 850)), alpha_margin=55.0, cc_ratio=0.4))
+    save_part("hand_fist", extract_alpha_part(im2.crop((962, 784, 1014, 850)), alpha_margin=55.0, cc_ratio=0.4).transpose(Image.FLIP_LEFT_RIGHT))
 
     # --- EXPRESSION FX SYMBOLS (from Image 3) ---
     fx_boxes = {
