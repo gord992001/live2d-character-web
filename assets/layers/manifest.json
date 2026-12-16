@@ -1,0 +1,298 @@
+{
+  "layers": {
+    "hair_front": {
+      "file": "assets/layers/hair_front.png",
+      "width": 159,
+      "height": 132
+    },
+    "hair_back": {
+      "file": "assets/layers/hair_back.png",
+      "width": 127,
+      "height": 143
+    },
+    "hair_side_l": {
+      "file": "assets/layers/hair_side_l.png",
+      "width": 30,
+      "height": 63
+    },
+    "hair_side_r": {
+      "file": "assets/layers/hair_side_r.png",
+      "width": 31,
+      "height": 59
+    },
+    "hair_strand_top_l": {
+      "file": "assets/layers/hair_strand_top_l.png",
+      "width": 55,
+      "height": 79
+    },
+    "hair_strand_top_r": {
+      "file": "assets/layers/hair_strand_top_r.png",
+      "width": 43,
+      "height": 84
+    },
+    "head_base": {
+      "file": "assets/layers/head_base.png",
+      "width": 101,
+      "height": 144
+    },
+    "neck": {
+      "file": "assets/layers/neck.png",
+      "width": 93,
+      "height": 92
+    },
+    "ear_l": {
+      "file": "assets/layers/ear_l.png",
+      "width": 27,
+      "height": 52
+    },
+    "ear_r": {
+      "file": "assets/layers/ear_r.png",
+      "width": 28,
+      "height": 51
+    },
+    "eye_l_white": {
+      "file": "assets/layers/eye_l_white.png",
+      "width": 39,
+      "height": 27
+    },
+    "eye_l_lash": {
+      "file": "assets/layers/eye_l_lash.png",
+      "width": 39,
+      "height": 27
+    },
+    "eye_r_white": {
+      "file": "assets/layers/eye_r_white.png",
+      "width": 41,
+      "height": 27
+    },
+    "eye_r_lash": {
+      "file": "assets/layers/eye_r_lash.png",
+      "width": 41,
+      "height": 27
+    },
+    "eye_iris": {
+      "file": "assets/layers/eye_iris.png",
+      "width": 21,
+      "height": 25
+    },
+    "eye_l_smile": {
+      "file": "assets/layers/eye_l_smile.png",
+      "width": 37,
+      "height": 15
+    },
+    "eye_r_smile": {
+      "file": "assets/layers/eye_r_smile.png",
+      "width": 39,
+      "height": 17
+    },
+    "eye_l_closed": {
+      "file": "assets/layers/eye_l_closed.png",
+      "width": 36,
+      "height": 12
+    },
+    "eye_r_closed": {
+      "file": "assets/layers/eye_r_closed.png",
+      "width": 39,
+      "height": 10
+    },
+    "brow_l_neutral": {
+      "file": "assets/layers/brow_l_neutral.png",
+      "width": 44,
+      "height": 14
+    },
+    "brow_r_neutral": {
+      "file": "assets/layers/brow_r_neutral.png",
+      "width": 46,
+      "height": 15
+    },
+    "brow_l_raised": {
+      "file": "assets/layers/brow_l_raised.png",
+      "width": 46,
+      "height": 16
+    },
+    "brow_r_raised": {
+      "file": "assets/layers/brow_r_raised.png",
+      "width": 45,
+      "height": 15
+    },
+    "nose": {
+      "file": "assets/layers/nose.png",
+      "width": 18,
+      "height": 31
+    },
+    "blush_soft": {
+      "file": "assets/layers/blush_soft.png",
+      "width": 58,
+      "height": 33
+    },
+    "blush_lines": {
+      "file": "assets/layers/blush_lines.png",
+      "width": 39,
+      "height": 27
+    },
+    "mouth_closed": {
+      "file": "assets/layers/mouth_closed.png",
+      "width": 47,
+      "height": 9
+    },
+    "mouth_smile": {
+      "file": "assets/layers/mouth_smile.png",
+      "width": 46,
+      "height": 12
+    },
+    "mouth_frown": {
+      "file": "assets/layers/mouth_frown.png",
+      "width": 45,
+      "height": 11
+    },
+    "mouth_a": {
+      "file": "assets/layers/mouth_a.png",
+      "width": 46,
+      "height": 25
+    },
+    "mouth_laugh": {
+      "file": "assets/layers/mouth_laugh.png",
+      "width": 57,
+      "height": 32
+    },
+    "mouth_o": {
+      "file": "assets/layers/mouth_o.png",
+      "width": 24,
+      "height": 30
+    },
+    "mouth_e": {
+      "file": "assets/layers/mouth_e.png",
+      "width": 43,
+      "height": 30
+    },
+    "mouth_u": {
+      "file": "assets/layers/mouth_u.png",
+      "width": 23,
+      "height": 30
+    },
+    "mouth_grin": {
+      "file": "assets/layers/mouth_grin.png",
+      "width": 47,
+      "height": 16
+    },
+    "jacket_torso": {
+      "file": "assets/layers/jacket_torso.png",
+      "width": 130,
+      "height": 208
+    },
+    "jacket_collar_back": {
+      "file": "assets/layers/jacket_collar_back.png",
+      "width": 67,
+      "height": 40
+    },
+    "jacket_sleeve_l": {
+      "file": "assets/layers/jacket_sleeve_l.png",
+      "width": 47,
+      "height": 187
+    },
+    "jacket_sleeve_r": {
+      "file": "assets/layers/jacket_sleeve_r.png",
+      "width": 50,
+      "height": 190
+    },
+    "inner_tee": {
+      "file": "assets/layers/inner_tee.png",
+      "width": 128,
+      "height": 182
+    },
+    "necklace": {
+      "file": "assets/layers/necklace.png",
+      "width": 37,
+      "height": 72
+    },
+    "watch": {
+      "file": "assets/layers/watch.png",
+      "width": 60,
+      "height": 84
+    },
+    "sleeve_raised": {
+      "file": "assets/layers/sleeve_raised.png",
+      "width": 58,
+      "height": 213
+    },
+    "hand_relaxed": {
+      "file": "assets/layers/hand_relaxed.png",
+      "width": 54,
+      "height": 56
+    },
+    "hand_peace": {
+      "file": "assets/layers/hand_peace.png",
+      "width": 52,
+      "height": 61
+    },
+    "hand_wave": {
+      "file": "assets/layers/hand_wave.png",
+      "width": 52,
+      "height": 73
+    },
+    "hand_fist": {
+      "file": "assets/layers/hand_fist.png",
+      "width": 42,
+      "height": 43
+    },
+    "fx_sparkle": {
+      "file": "assets/layers/fx_sparkle.png",
+      "width": 34,
+      "height": 25
+    },
+    "fx_sweat": {
+      "file": "assets/layers/fx_sweat.png",
+      "width": 18,
+      "height": 28
+    },
+    "fx_anger": {
+      "file": "assets/layers/fx_anger.png",
+      "width": 28,
+      "height": 28
+    },
+    "fx_question": {
+      "file": "assets/layers/fx_question.png",
+      "width": 21,
+      "height": 31
+    },
+    "fx_exclaim": {
+      "file": "assets/layers/fx_exclaim.png",
+      "width": 18,
+      "height": 34
+    },
+    "fx_heart": {
+      "file": "assets/layers/fx_heart.png",
+      "width": 29,
+      "height": 25
+    },
+    "fx_gloom": {
+      "file": "assets/layers/fx_gloom.png",
+      "width": 27,
+      "height": 30
+    },
+    "fx_puff": {
+      "file": "assets/layers/fx_puff.png",
+      "width": 31,
+      "height": 27
+    },
+    "fx_zzz": {
+      "file": "assets/layers/fx_zzz.png",
+      "width": 36,
+      "height": 30
+    }
+  },
+  "jacket_offsets": {
+    "collar_from_torso": [
+      -0.5,
+      -88.0
+    ],
+    "sleeve_l_from_torso": [
+      -63.5,
+      10.5
+    ],
+    "sleeve_r_from_torso": [
+      63.0,
+      9.0
+    ]
+  }
+}

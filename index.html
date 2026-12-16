@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晴人 Haruto — Live2D 互動骨架與圖層拆解展示站</title>
+  <meta name="description" content="由角色拆件圖製作的純 Web 互動式 Live2D 風格骨架與網格變形展示網站，支援 2.5D 視線追蹤、頭髮物理、表情動作、麥克風對嘴、即時骨架網格與圖層爆炸拆解檢視。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b37146'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='700' fill='%23fff'%3E2D%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left / Main Interactive Live2D Stage -->
+    <main class="stage-area" id="stageArea" data-backdrop="studio">
+      <header class="stage-header">
+        <div class="brand-title">
+          <h1>晴人 Haruto</h1>
+          <p class="subtitle">Live2D Web Rig · 35 拆解圖層 · 15 關節骨架 · 5 組物理鏈</p>
+        </div>
+        <div class="stage-meta">
+          <span class="fps-chip" id="fpsDisplay" aria-live="off">60 FPS</span>
+          <span class="renderer-chip" id="rendererDisplay">WebGL Mesh</span>
+        </div>
+      </header>
+
+      <div class="canvas-viewport" id="canvasViewport" title="移動滑鼠讓角色注視你，點擊角色可眨眼互動">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="live2dCanvas" width="900" height="1050"></canvas>
+          <canvas id="debugCanvas" width="900" height="1050"></canvas>
+        </div>
+
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <p id="loadingText">正在載入 56 個透明圖層與骨架設定...</p>
+        </div>
+      </div>
+
+      <!-- Compact Stage Bottom Quick Bar -->
+      <nav class="stage-toolbar" aria-label="畫布檢視工具列">
+        <button type="button" class="tool-btn" id="btnToggleSkeleton" aria-pressed="false" title="顯示/隱藏即時 15 節點骨架樹">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M12 7.5v9"/><path d="M8 12h8"/></svg>
+          <span>骨架視圖</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnToggleMesh" aria-pressed="false" title="顯示/隱藏變形三角網格">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="2"/><line x1="2" y1="8.5" x2="22" y2="15.5"/><line x1="22" y1="8.5" x2="2" y2="15.5"/></svg>
+          <span>變形網格</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnToggleExplode" aria-pressed="false" title="一鍵展開 2.5D 圖層爆炸拆解視圖">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+          <span>圖層拆解</span>
+        </button>
+
+        <div class="toolbar-divider" role="separator"></div>
+
+        <div class="backdrop-switcher" role="group" aria-label="背景模式">
+          <button type="button" class="bg-dot active" data-bg="studio" title="暖調攝影棚背景">暖棚</button>
+          <button type="button" class="bg-dot" data-bg="dark" title="深色舞台背景">深色</button>
+          <button type="button" class="bg-dot" data-bg="chroma" title="OBS 綠幕去背背景">綠幕</button>
+        </div>
+
+        <button type="button" class="tool-btn" id="btnSnapshot" title="下載目前畫面透明 PNG 截圖">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>截圖</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- Right Studio Control Panel -->
+    <aside class="studio-panel" aria-label="Live2D 控制與骨架圖層面板">
+      <div class="panel-tabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" id="tabStage" aria-selected="true" data-tab="stage">互動控制</button>
+        <button type="button" class="tab-btn" role="tab" id="tabRig" aria-selected="false" data-tab="rig">骨架參數</button>
+        <button type="button" class="tab-btn" role="tab" id="tabLayers" aria-selected="false" data-tab="layers">圖層拆解</button>
+      </div>
+
+      <!-- TAB 1: Interactive Stage Controls -->
+      <section class="tab-content active" id="panel-stage" role="tabpanel" aria-labelledby="tabStage">
+        <div class="control-section">
+          <div class="section-head">
+            <h2>表情切換</h2>
+            <span class="hint-text">快捷鍵 1–0</span>
+          </div>
+          <div class="expression-grid" id="expressionGrid"></div>
+        </div>
+
+        <div class="control-section">
+          <div class="section-head">
+            <h2>動作與手勢</h2>
+          </div>
+          <div class="motion-row" id="motionRow">
+            <button type="button" class="action-pill" data-motion="wave">👋 揮手打招呼</button>
+            <button type="button" class="action-pill" data-motion="peace">✌️ 比 V 眨眼</button>
+            <button type="button" class="action-pill" data-motion="nod">👍 點頭同意</button>
+            <button type="button" class="action-pill" data-motion="shake">❓ 搖頭困惑</button>
+            <button type="button" class="action-pill" data-motion="sparkle">✨ 開心閃耀</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="section-head">
+            <h2>表情特效符號</h2>
+            <button type="button" class="text-link-btn" id="btnClearFx">清除</button>
+          </div>
+          <div class="fx-row" id="fxRow">
+            <button type="button" class="fx-btn" data-fx="sparkle" title="閃亮">✨</button>
+            <button type="button" class="fx-btn" data-fx="heart" title="愛心">❤️</button>
+            <button type="button" class="fx-btn" data-fx="anger" title="生氣">💢</button>
+            <button type="button" class="fx-btn" data-fx="sweat" title="流汗">💧</button>
+            <button type="button" class="fx-btn" data-fx="question" title="疑惑">❓</button>
+            <button type="button" class="fx-btn" data-fx="exclaim" title="驚嘆">❗</button>
+            <button type="button" class="fx-btn" data-fx="gloom" title="陰沉">🌧️</button>
+            <button type="button" class="fx-btn" data-fx="puff" title="嘆氣">💨</button>
+            <button type="button" class="fx-btn" data-fx="zzz" title="瞌睡">💤</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="section-head">
+            <h2>追蹤與口型同步</h2>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>滑鼠跟隨視線與頭身</span>
+              <input type="checkbox" id="chkMouseTrack" checked />
+            </label>
+            <label class="toggle-row">
+              <span>自動自然眨眼</span>
+              <input type="checkbox" id="chkAutoBlink" checked />
+            </label>
+            <label class="toggle-row">
+              <span>持續呼吸律動</span>
+              <input type="checkbox" id="chkAutoBreath" checked />
+            </label>
+          </div>
+
+          <div class="lipsync-box">
+            <div class="lipsync-actions">
+              <button type="button" class="primary-btn" id="btnDemoLipSync">▶ 語音對嘴展示</button>
+              <button type="button" class="secondary-btn" id="btnMicLipSync">🎙 麥克風對嘴</button>
+            </div>
+            <div class="meter-track" aria-label="口型音量強度">
+              <div class="meter-fill" id="lipSyncMeter"></div>
+            </div>
+            <p class="status-note" id="lipSyncStatus">可開啟「語音對嘴展示」直接預覽多母音口型，或連接麥克風即時驅動。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Live2D Parameters & Skeleton Rig -->
+      <section class="tab-content" id="panel-rig" role="tabpanel" aria-labelledby="tabRig">
+        <div class="control-section">
+          <div class="section-head">
+            <h2>骨架與物理模式</h2>
+            <button type="button" class="text-link-btn" id="btnResetParams">重設全部</button>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>手動參數鎖定（暫停自動追蹤）</span>
+              <input type="checkbox" id="chkManualMode" />
+            </label>
+            <label class="toggle-row">
+              <span>顯示 15 節點骨架樹</span>
+              <input type="checkbox" id="chkSkeletonOverlay" />
+            </label>
+            <label class="toggle-row">
+              <span>顯示變形三角網格</span>
+              <input type="checkbox" id="chkMeshOverlay" />
+            </label>
+          </div>
+
+          <div class="slider-row standalone">
+            <div class="slider-meta">
+              <label for="rngPhysicsStrength">頭髮與衣物物理強度</label>
+              <span class="mono-val" id="valPhysicsStrength">100%</span>
+            </div>
+            <input type="range" id="rngPhysicsStrength" min="0" max="2" step="0.05" value="1" />
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="section-head">
+            <h2>即時 Live2D 參數</h2>
+            <span class="hint-text">拖曳即時變形</span>
+          </div>
+          <div class="param-list" id="paramList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Layer Inspector & Exploded View -->
+      <section class="tab-content" id="panel-layers" role="tabpanel" aria-labelledby="tabLayers">
+        <div class="control-section">
+          <div class="section-head">
+            <h2>2.5D 圖層爆炸拆解</h2>
+            <span class="mono-val" id="valExplode">0%</span>
+          </div>
+          <input type="range" id="rngExplode" min="0" max="1" step="0.01" value="0" />
+          <p class="status-note">拖曳滑桿可沿 Z 軸展開所有透明圖層，同時保留即時眨眼、呼吸與物理動畫。</p>
+        </div>
+
+        <div class="control-section">
+          <div class="section-head">
+            <h2>已拆分透明圖層 (<span id="layerCount">35</span>)</h2>
+            <div class="layer-bulk-actions">
+              <button type="button" class="text-link-btn" id="btnShowAllLayers">全顯</button>
+              <a class="text-link-btn" href="model/rig.json" download="rig.json">下載 rig.json</a>
+            </div>
+          </div>
+
+          <div class="filter-row" id="layerFilterRow">
+            <button type="button" class="filter-chip active" data-group="all">全部</button>
+            <button type="button" class="filter-chip" data-group="hair">頭髮</button>
+            <button type="button" class="filter-chip" data-group="eyes">眼睛</button>
+            <button type="button" class="filter-chip" data-group="head">臉與五官</button>
+            <button type="button" class="filter-chip" data-group="clothing">服裝配件</button>
+            <button type="button" class="filter-chip" data-group="arms">手臂手勢</button>
+          </div>
+
+          <div class="layer-list" id="layerList"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
