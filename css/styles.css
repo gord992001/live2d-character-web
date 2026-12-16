@@ -844,15 +844,15 @@ input[type="range"] {
 @media (max-width: 960px) {
   .app-shell {
     grid-template-columns: 1fr;
-    grid-template-rows: 58vh 1fr;
+    grid-template-rows: auto 1fr;
     height: auto;
     min-height: 100vh;
     overflow: visible;
   }
 
   .stage-area {
-    height: 58vh;
-    min-height: 420px;
+    height: 62vh;
+    min-height: 440px;
   }
 
   .studio-panel {
@@ -864,5 +864,54 @@ input[type="range"] {
 
   .tab-content {
     overflow: visible;
+  }
+}
+
+@media (max-width: 600px) {
+  .stage-header {
+    padding: 14px 16px 0;
+    gap: 8px;
+  }
+
+  .brand-title h1 {
+    font-size: 1.2rem;
+  }
+
+  .brand-title .subtitle {
+    font-size: 0.72rem;
+  }
+
+  .fps-chip,
+  .renderer-chip {
+    font-size: 0.68rem;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .canvas-viewport {
+    padding: 4px 12px 76px;
+  }
+
+  .stage-toolbar {
+    bottom: 12px;
+    padding: 5px 8px;
+    gap: 4px;
+    max-width: calc(100% - 16px);
+    scrollbar-width: none;
+  }
+
+  .stage-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tool-btn {
+    padding: 6px 9px;
+    font-size: 0.73rem;
+    gap: 4px;
+  }
+
+  .bg-dot {
+    padding: 4px 8px;
+    font-size: 0.7rem;
   }
 }

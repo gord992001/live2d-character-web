@@ -216,11 +216,11 @@ def extract_clean_head_without_ears(im2: Image.Image) -> Image.Image:
     head = extract_alpha_part(crop, alpha_margin=45.0, trim=False)
     arr = np.array(head, dtype=np.uint8)
     h, w, _ = arr.shape
-    cx = 63.0
+    cx = 60.0
 
-    for y in range(66, 116):
-        t = (y - 66) / (116 - 66)
-        half_w = 45.2 * (1.0 - t) + 34.5 * t + 2.2 * np.sin(t * np.pi)
+    for y in range(66, 114):
+        t = (y - 66) / (114 - 66)
+        half_w = 45.8 * (1.0 - t) + 37.5 * t + 2.0 * np.sin(t * np.pi)
         for x in range(w):
             d = abs(x - cx)
             if d > half_w + 1.2:
@@ -409,6 +409,9 @@ def split_jacket(im2: Image.Image):
             if lum[y, x] < 185:
                 torso_arr[y, x, 3] = 0
 
+    # Save an UNBROKEN seamless full-front blazer (torso + both sleeves intact, open center transparent!)
+    jacket_front_arr = torso_arr.copy()
+
     sleeve_l_arr = np.zeros_like(arr)
     sleeve_r_arr = np.zeros_like(arr)
 
@@ -433,9 +436,7 @@ def split_jacket(im2: Image.Image):
             torso_arr[y, seam_r + 1 :] = 0
 
     def clean_and_locate(a, min_ratio):
-        # Clean components BEFORE cropping so we get the exact bounding box in original jacket coords!
         raw = Image.fromarray(a, "RGBA")
-        # Run connected component filtering in-place without cropping
         arr_c = np.array(raw)
         fg = arr_c[:, :, 3] > 20
         labels = np.zeros((h, w), dtype=np.int32)
@@ -476,17 +477,19 @@ def split_jacket(im2: Image.Image):
         center = ((cb[0] + cb[2]) / 2.0, (cb[1] + cb[3]) / 2.0)
         return cropped, center
 
+    front_img, fc = clean_and_locate(jacket_front_arr, 0.10)
     torso_img, tc = clean_and_locate(torso_arr, 0.15)
     collar_img, cc = clean_and_locate(collar_back, 0.30)
     sl_img, slc = clean_and_locate(sleeve_l_arr, 0.40)
     sr_img, src = clean_and_locate(sleeve_r_arr, 0.40)
 
     offsets = {
+        "collar_from_front": [round(cc[0] - fc[0], 2), round(cc[1] - fc[1], 2)],
         "collar_from_torso": [round(cc[0] - tc[0], 2), round(cc[1] - tc[1], 2)],
         "sleeve_l_from_torso": [round(slc[0] - tc[0], 2), round(slc[1] - tc[1], 2)],
         "sleeve_r_from_torso": [round(src[0] - tc[0], 2), round(src[1] - tc[1], 2)],
     }
-    return torso_img, collar_img, sl_img, sr_img, offsets
+    return front_img, torso_img, collar_img, sl_img, sr_img, offsets
 
 
 def main():
@@ -559,13 +562,29 @@ def main():
         save_part(mname, extract_alpha_part(im2.crop(mbox), alpha_margin=60.0, keep_interior=True, cc_ratio=0.3))
 
     # --- BODY / CLOTHING / ACCESSORIES (from Image 2) ---
-    jacket_torso, jacket_collar_back, sleeve_l, sleeve_r, j_offsets = split_jacket(im2)
+    jacket_front, jacket_torso, jacket_collar_back, sleeve_l, sleeve_r, j_offsets = split_jacket(im2)
+    save_part("jacket_front", jacket_front)
     save_part("jacket_torso", jacket_torso)
     save_part("jacket_collar_back", jacket_collar_back)
     save_part("jacket_sleeve_l", sleeve_l)
     save_part("jacket_sleeve_r", sleeve_r)
 
-    save_part("inner_tee", extract_alpha_part(im2.crop((638, 520, 768, 704)), alpha_margin=50.0, cc_ratio=0.4))
+    # Inner white T-shirt: trim outer square shoulder flaps so it NEVER pokes out above the blazer shoulder slope!
+    tee_img = extract_alpha_part(im2.crop((638, 520, 768, 704)), alpha_margin=50.0, cc_ratio=0.4)
+    t_arr = np.array(tee_img)
+    th, tw, _ = t_arr.shape
+    tcx = tw / 2.0
+    for y in range(th):
+        # Taper top shoulder wings cleanly inside the blazer lapels/shoulders
+        max_hw = tw * 0.34 if y < 48 else tw * 0.40
+        for x in range(tw):
+            if abs(x - tcx) > max_hw:
+                t_arr[y, x, 3] = 0
+    tee_trimmed = Image.fromarray(t_arr, "RGBA")
+    tbb = tee_trimmed.getbbox()
+    if tbb:
+        tee_trimmed = tee_trimmed.crop((max(0, tbb[0]-2), max(0, tbb[1]-2), min(tw, tbb[2]+2), min(th, tbb[3]+2)))
+    save_part("inner_tee", tee_trimmed)
     save_part("necklace", extract_alpha_part(im2.crop((1476, 518, 1516, 610)), alpha_margin=55.0, keep_interior=False, cc_ratio=0.4))
     save_part("watch", extract_alpha_part(im2.crop((1388, 522, 1460, 614)), alpha_margin=55.0, cc_ratio=0.4))
 
@@ -596,7 +615,7 @@ def main():
         json.dump(manifest, f, indent=2, ensure_ascii=False)
     print("Jacket exact pixel offsets:", j_offsets)
 
-    # --- GENERATE STATIC ASSEMBLED V3 PREVIEW ---
+    # --- GENERATE CALIBRATED V4 PREVIEW MATCHING OFFICIAL FRONT REFERENCE ---
     W, H = 900, 1050
     stage = Image.new("RGBA", (W, H), (247, 244, 239, 255))
 
@@ -615,48 +634,43 @@ def main():
         stage.alpha_composite(im, (x, y))
 
     cx = W / 2
-    j_scale = 3.55
-    j_cy = 892
-    place("hair_back", cx, 286, scale=2.12)
-    place("jacket_collar_back", cx + j_offsets["collar_from_torso"][0] * j_scale, j_cy + j_offsets["collar_from_torso"][1] * j_scale, scale=j_scale)
-    place("inner_tee", cx, 818, scale=3.10)
-    place("neck", cx, 502, scale=2.12)
-    place("necklace", cx, 606, scale=2.25)
-    place("jacket_sleeve_l", cx + j_offsets["sleeve_l_from_torso"][0] * j_scale, j_cy + j_offsets["sleeve_l_from_torso"][1] * j_scale, scale=j_scale)
-    place("jacket_sleeve_r", cx + j_offsets["sleeve_r_from_torso"][0] * j_scale, j_cy + j_offsets["sleeve_r_from_torso"][1] * j_scale, scale=j_scale)
-    place("jacket_torso", cx, j_cy, scale=j_scale)
+    j_scale = 3.45
+    j_cy = 875
+    place("hair_back", cx, 316, scale=1.84)
+    place("jacket_collar_back", cx + j_offsets["collar_from_front"][0] * j_scale, j_cy + j_offsets["collar_from_front"][1] * j_scale, scale=j_scale)
+    place("inner_tee", cx, 808, scale=2.95)
+    place("neck", cx, 534, scale=2.04)
+    place("necklace", cx, 588, scale=1.96)
+    place("jacket_front", cx, j_cy, scale=j_scale)
 
-    # Side locks tucked behind ears/head for natural temple framing
-    place("hair_side_l", cx - 108, 344, scale=1.65)
-    place("hair_side_r", cx + 108, 344, scale=1.65, flip_x=True)
+    # Head & Ears — exact sleek adult proportions matching ref_front_body!
+    place("ear_l", cx - 96, 386, scale=1.48)
+    place("ear_r", cx + 96, 386, scale=1.48)
+    place("head_base", cx, 356, scale=2.00)
 
-    # Head & Ears
-    place("ear_l", cx - 110, 366, scale=1.78)
-    place("ear_r", cx + 110, 366, scale=1.78)
-    place("head_base", cx, 326, scale=2.08)
+    # Facial features — aligned symmetrically inside face plane
+    place("blush_soft", cx - 52, 412, scale=0.95, alpha_mult=0.30)
+    place("blush_soft", cx + 52, 412, scale=0.95, alpha_mult=0.30)
+    place("nose", cx + 1, 404, scale=1.22)
 
-    # Facial features
-    place("blush_soft", cx - 58, 384, scale=1.05, alpha_mult=0.35)
-    place("blush_soft", cx + 58, 384, scale=1.05, alpha_mult=0.35)
-    place("nose", cx + 2, 376, scale=1.35)
+    place("eye_l_white", cx - 45, 376, scale=1.38)
+    place("eye_iris", cx - 44, 377, scale=1.20)
+    place("eye_l_lash", cx - 45, 376, scale=1.38)
 
-    place("eye_l_white", cx - 50, 344, scale=1.52)
-    place("eye_iris", cx - 48, 345, scale=1.34)
-    place("eye_l_lash", cx - 50, 344, scale=1.52)
+    place("eye_r_white", cx + 45, 376, scale=1.38)
+    place("eye_iris", cx + 44, 377, scale=1.20)
+    place("eye_r_lash", cx + 45, 376, scale=1.38)
 
-    place("eye_r_white", cx + 50, 344, scale=1.52)
-    place("eye_iris", cx + 48, 345, scale=1.34)
-    place("eye_r_lash", cx + 50, 344, scale=1.52)
+    place("brow_l_neutral", cx - 46, 344, scale=1.45)
+    place("brow_r_neutral", cx + 46, 344, scale=1.45)
+    place("mouth_smile", cx, 448, scale=1.32)
 
-    place("brow_l_neutral", cx - 51, 310, scale=1.58)
-    place("brow_r_neutral", cx + 51, 310, scale=1.58)
-    place("mouth_smile", cx, 426, scale=1.42)
+    # Neat tailored front bangs hugging cranium & temples cleanly (NO pasted cheek smudges!)
+    place("hair_front", cx, 286, scale=1.82)
 
-    place("hair_front", cx + 1, 240, scale=2.14)
-
-    preview_path = os.path.join(QA_DIR, "qa_assembled_v3.png")
+    preview_path = os.path.join(QA_DIR, "qa_assembled_v4.png")
     stage.save(preview_path)
-    print(f"Saved {len(saved)} final clean layers & assembled v3 preview -> {preview_path}")
+    print(f"Saved {len(saved)} layers & calibrated v4 preview -> {preview_path}")
 
 
 if __name__ == "__main__":

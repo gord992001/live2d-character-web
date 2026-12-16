@@ -175,6 +175,11 @@
       "width": 47,
       "height": 16
     },
+    "jacket_front": {
+      "file": "assets/layers/jacket_front.png",
+      "width": 175,
+      "height": 208
+    },
     "jacket_torso": {
       "file": "assets/layers/jacket_torso.png",
       "width": 130,
@@ -197,7 +202,7 @@
     },
     "inner_tee": {
       "file": "assets/layers/inner_tee.png",
-      "width": 128,
+      "width": 107,
       "height": 182
     },
     "necklace": {
@@ -282,6 +287,10 @@
     }
   },
   "jacket_offsets": {
+    "collar_from_front": [
+      -1.0,
+      -88.0
+    ],
     "collar_from_torso": [
       -0.5,
       -88.0

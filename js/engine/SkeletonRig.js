@@ -109,79 +109,71 @@ export class SkeletonRig {
     // Local per-bone animated delta transforms (dx, dy, rotRad)
     const anim = {
       root: {
-        dx: bodyX * 0.40,
+        dx: bodyX * 0.35,
         dy: 0,
-        rot: bodyZ * 0.12 * DEG,
+        rot: bodyZ * 0.10 * DEG,
       },
       torso: {
-        dx: bodyX * 0.78,
-        dy: -breathWave * 2.2 + bodyY * 0.45,
-        rot: bodyZ * 0.34 * DEG,
+        dx: bodyX * 0.65,
+        dy: -breathWave * 2.0 + bodyY * 0.40,
+        rot: bodyZ * 0.30 * DEG,
       },
       chest: {
-        dx: bodyX * 0.68,
-        dy: -breathWave * 4.0 + bodyY * 0.40,
-        rot: bodyZ * 0.36 * DEG,
+        dx: bodyX * 0.55,
+        dy: -breathWave * 3.6 + bodyY * 0.35,
+        rot: bodyZ * 0.32 * DEG,
       },
       shoulder_l: {
-        dx: -breathWave * 1.4,
-        dy: -breathWave * 3.0,
-        rot: (-bodyZ * 0.25 + clothPhys.x * 2.0 - breathWave * 0.8) * DEG,
+        dx: -breathWave * 1.2,
+        dy: -breathWave * 2.5,
+        rot: (-bodyZ * 0.2 + clothPhys.x * 1.5) * DEG,
       },
       shoulder_r: {
-        dx: breathWave * 1.4,
-        dy: -breathWave * 3.0 - armRaise * 3,
-        rot: (-bodyZ * 0.25 + clothPhys.x * 2.0 + breathWave * 0.8 - armRaise * 5) * DEG,
+        dx: breathWave * 1.2,
+        dy: -breathWave * 2.5,
+        rot: (-bodyZ * 0.2 + clothPhys.x * 1.5) * DEG,
       },
       elbow_r: {
-        dx: -armRaise * 4,
-        dy: -armRaise * 18,
-        rot: (26 - armRaise * 14 + handWave * 7) * DEG,
+        // Smooth VTuber-style foreground arm raise from below lower-right edge
+        dx: -armRaise * 22,
+        dy: (1.0 - armRaise) * 240 - armRaise * 155,
+        rot: (8 - armRaise * 14 + handWave * 7) * DEG,
       },
       wrist_r: {
         dx: 0,
         dy: 0,
-        rot: (handWave * 20) * DEG,
+        rot: (handWave * 18) * DEG,
       },
       neck: {
-        dx: headX * 0.12,
-        dy: -breathWave * 1.2 + headY * 0.12,
-        rot: (headZ * 0.22 + bodyZ * 0.10) * DEG,
+        dx: headX * 0.08,
+        dy: -breathWave * 1.0 + headY * 0.08,
+        rot: (headZ * 0.18 + bodyZ * 0.08) * DEG,
       },
       head: {
-        dx: headX * 0.55,
-        dy: -headY * 0.48 - breathWave * 1.2,
-        rot: (headZ * 0.68) * DEG,
+        dx: headX * 0.42,
+        dy: -headY * 0.38 - breathWave * 1.0,
+        rot: (headZ * 0.62) * DEG,
       },
+      // Keep face_center strictly locked to head bone; 2.5D depth is handled cleanly by per-layer parallax!
       face_center: {
-        dx: headX * 0.38,
-        dy: -headY * 0.32,
+        dx: 0,
+        dy: 0,
         rot: 0,
       },
       hair_front_bone: {
-        dx: headX * 0.05 + hfPhys.x * 2.2,
-        dy: -headY * 0.08 + hfPhys.y * 1.6,
-        rot: (hfPhys.x * 1.6) * DEG,
-      },
-      hair_side_l_bone: {
-        dx: hslPhys.x * 2.5,
-        dy: hslPhys.y * 1.6,
-        rot: (hslPhys.x * 7.5) * DEG,
-      },
-      hair_side_r_bone: {
-        dx: hsrPhys.x * 2.5,
-        dy: hsrPhys.y * 1.6,
-        rot: (hsrPhys.x * 7.5) * DEG,
+        dx: hfPhys.x * 1.6,
+        dy: hfPhys.y * 1.2,
+        rot: (hfPhys.x * 1.2) * DEG,
       },
       hair_back_bone: {
-        dx: -headX * 0.12 + hbPhys.x * 3.2,
-        dy: headY * 0.12 + hbPhys.y * 1.8,
-        rot: (hbPhys.x * 3.0) * DEG,
+        dx: hbPhys.x * 2.2,
+        dy: hbPhys.y * 1.4,
+        rot: (hbPhys.x * 2.2) * DEG,
       },
       necklace_bone: {
-        dx: clothPhys.x * 4.2,
-        dy: -breathWave * 1.4 + clothPhys.y * 2.0,
-        rot: (clothPhys.x * 7.5 + Math.sin(timeSec * 1.8) * 0.4) * DEG,
+        dx: clothPhys.x * 3.0,
+        dy: -breathWave * 1.2 + clothPhys.y * 1.6,
+        rot: (clothPhys.x * 5.0 + Math.sin(timeSec * 1.8) * 0.35) * DEG,
       },
     };
 
@@ -402,22 +394,18 @@ export class SkeletonRig {
 
           // --- WARP DEFORMER 1: Head 2.5D Spherical Volume Shift ---
           if (layer.faceVolumeWarp) {
-            // Smooth 2.5D cheek/jaw volume contour shift during head yaw & pitch
-            const ny = (v - 0.5) * 2.0; // -1..1
+            const ny = (v - 0.5) * 2.0;
             const nx = (u - 0.5) * 2.0;
-            // Subtle perspective shear & cheek contour push
-            vx += headX * (1.0 - ny * ny * 0.35) * 7.5 * (1.0 - Math.abs(nx) * 0.4);
-            vy += -headY * (1.0 - nx * nx * 0.4) * 6.5 + headX * nx * 3.5;
+            vx += headX * (1.0 - ny * ny * 0.35) * 5.0 * (1.0 - Math.abs(nx) * 0.35);
+            vy += -headY * (1.0 - nx * nx * 0.4) * 4.5 + headX * nx * 2.2;
           }
 
           // --- WARP DEFORMER 2: Eye Blink Lid Compression toward lower lid ---
           if (layer.eyeSide && (layer.eyeRole === 'white' || layer.eyeRole === 'lash')) {
-            // Compress upper vertices (v=0) smoothly down toward lower lid (v=0.82)
             const lowerAnchor = 0.34 * baseH;
             const openFactor = 0.08 + 0.92 * eyeOpen;
             vy = lowerAnchor + (vy - lowerAnchor) * openFactor;
-            // Slight arch curvature on upper lid during blink
-            const arch = Math.sin(u * Math.PI) * (1.0 - eyeOpen) * 4.5;
+            const arch = Math.sin(u * Math.PI) * (1.0 - eyeOpen) * 4.2;
             vy += arch * (1.0 - v);
           }
 
@@ -425,29 +413,18 @@ export class SkeletonRig {
           if (layer.breathScale) {
             const chestMask = Math.sin(Math.min(1, v * 1.35) * Math.PI);
             vx *= 1.0 + breathWave * layer.breathScale * chestMask;
-            vy -= breathWave * 4.0 * (1.0 - v);
+            vy -= breathWave * 3.5 * (1.0 - v);
           }
 
           // --- WARP DEFORMER 4: Hair & Fabric Secondary Physics Swing ---
           if (phys && physW > 0) {
-            // Roots at top (v=0) stay pinned; tips at bottom (v=1) swing quadratically!
             const flex = v * v;
-            vx += phys.x * 16.0 * physW * flex;
-            vy += phys.y * 8.0 * physW * flex;
-            // Gentle 3D head-turn fringe sweep on front hair tips only
+            vx += phys.x * 13.0 * physW * flex;
+            vy += phys.y * 6.5 * physW * flex;
             if (layer.id === 'hair_front') {
-              vx += headX * 3.5 * flex;
-              vy += -headY * 4.5 * (1.0 - v * 0.5);
+              vx += headX * 2.5 * flex;
+              vy += -headY * 3.0 * (1.0 - v * 0.5);
             }
-          }
-
-          // --- WARP DEFORMER 5: Seamless Elbow Fold on Right Sleeve during Wave/Peace ---
-          if (layer.id === 'jacket_sleeve_r' && armRaise > 0.01 && v > 0.44) {
-            // Smoothly fold lower half of resting sleeve upward behind the bent elbow
-            const foldT = (v - 0.44) / 0.56;
-            const elbowAnchorY = (0.44 - 0.5) * baseH;
-            vy = elbowAnchorY + (vy - elbowAnchorY) * (1.0 - armRaise * 0.84);
-            vx += armRaise * foldT * 18.0;
           }
 
           // Transform vertex into canvas space
